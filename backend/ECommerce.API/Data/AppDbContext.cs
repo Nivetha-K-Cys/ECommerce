@@ -1,0 +1,32 @@
+using ECommerce.API.Models;
+using Microsoft.EntityFrameworkCore;
+namespace ECommerce.API.Data;
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        b.Entity<Category>().Property(x => x.Name).HasMaxLength(100).IsRequired();
+        b.Entity<Category>().HasIndex(x => x.Name).IsUnique();
+        b.Entity<Product>().Property(x => x.Name).HasMaxLength(150).IsRequired();
+        b.Entity<Product>().Property(x => x.Price).HasPrecision(18, 2);
+        b.Entity<Product>().HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<Product>().ToTable(t => { t.HasCheckConstraint("CK_Products_Price", "[Price] >= 0"); t.HasCheckConstraint("CK_Products_Stock", "[Stock] >= 0"); });
+        b.Entity<Customer>().Property(x => x.Name).HasMaxLength(150).IsRequired();
+        b.Entity<Customer>().Property(x => x.Email).HasMaxLength(254).IsRequired();
+        b.Entity<Customer>().HasIndex(x => x.Email).IsUnique();
+        b.Entity<Order>().HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<Order>().Property(x => x.OrderedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        b.Entity<OrderItem>().HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<OrderItem>().HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<OrderItem>().HasIndex(x => new { x.OrderId, x.ProductId }).IsUnique();
+        b.Entity<OrderItem>().Property(x => x.UnitPrice).HasPrecision(18, 2);
+        b.Entity<OrderItem>().ToTable(t => { t.HasCheckConstraint("CK_OrderItems_Quantity", "[Quantity] > 0"); t.HasCheckConstraint("CK_OrderItems_UnitPrice", "[UnitPrice] >= 0"); });
+        b.Entity<Category>().HasData(new Category { Id = 1, Name = "Electronics" }, new Category { Id = 2, Name = "Books" });
+        b.Entity<Product>().HasData(new { Id = 1, Name = "Wireless Mouse", Price = 699m, Stock = 20, CategoryId = 1 }, new { Id = 2, Name = "Notebook", Price = 149m, Stock = 50, CategoryId = 2 }, new { Id = 3, Name = "Keyboard", Price = 1299m, Stock = 15, CategoryId = 1 });
+    }
+}
