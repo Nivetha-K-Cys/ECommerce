@@ -9,7 +9,7 @@ public class FoundationTests
 {
     private static AppDbContext Context() => new(new DbContextOptionsBuilder<AppDbContext>()
         .UseSqlServer(Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection") ??
-        "Server=localhost;Database=ECommerceDB;Trusted_Connection=True;TrustServerCertificate=True;").Options);
+        "Server=.\\SQLEXPRESS;Database=ECommerceDB;Trusted_Connection=True;TrustServerCertificate=True;").Options);
     [Fact] public void ContextUsesSqlServer() { using var db = Context(); Assert.Equal("Microsoft.EntityFrameworkCore.SqlServer", db.Database.ProviderName); }
     [Fact] public void ProductHasCategoryForeignKey() { using var db = Context(); Assert.Contains(db.Model.FindEntityType(typeof(Product))!.GetForeignKeys(), fk => fk.PrincipalEntityType.ClrType == typeof(Category)); }
     [Fact] public void CustomerEmailIsUnique() { using var db = Context(); Assert.Contains(db.Model.FindEntityType(typeof(Customer))!.GetIndexes(), i => i.IsUnique && i.Properties.Any(p => p.Name == nameof(Customer.Email))); }

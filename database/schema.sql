@@ -174,3 +174,138 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    EXEC sp_rename N'[Products].[Name]', N'ProductName', 'COLUMN';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    EXEC sp_rename N'[Products].[Id]', N'ProductId', 'COLUMN';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    EXEC sp_rename N'[Categories].[Name]', N'CategoryName', 'COLUMN';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    EXEC sp_rename N'[Categories].[Id]', N'CategoryId', 'COLUMN';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    EXEC sp_rename N'[Categories].[IX_Categories_Name]', N'IX_Categories_CategoryName', 'INDEX';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    ALTER TABLE [Products] ADD [Description] nvarchar(500) NOT NULL DEFAULT N'';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    ALTER TABLE [Products] ADD [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    ALTER TABLE [Categories] ADD [Description] nvarchar(500) NOT NULL DEFAULT N'';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    ALTER TABLE [Categories] ADD [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    EXEC(N'UPDATE [Categories] SET [Description] = N'''', [IsActive] = CAST(1 AS bit)
+    WHERE [CategoryId] = 1;
+    SELECT @@ROWCOUNT');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    EXEC(N'UPDATE [Categories] SET [Description] = N'''', [IsActive] = CAST(1 AS bit)
+    WHERE [CategoryId] = 2;
+    SELECT @@ROWCOUNT');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    EXEC(N'UPDATE [Products] SET [Description] = N''Wireless accessory'', [IsActive] = CAST(1 AS bit)
+    WHERE [ProductId] = 1;
+    SELECT @@ROWCOUNT');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    EXEC(N'UPDATE [Products] SET [Description] = N''Study notebook'', [IsActive] = CAST(1 AS bit)
+    WHERE [ProductId] = 2;
+    SELECT @@ROWCOUNT');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    EXEC(N'UPDATE [Products] SET [Description] = N''Desktop keyboard'', [IsActive] = CAST(1 AS bit)
+    WHERE [ProductId] = 3;
+    SELECT @@ROWCOUNT');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261209133900_Day2Catalog'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261209133900_Day2Catalog', N'10.0.0');
+END;
+
+COMMIT;
+GO
+

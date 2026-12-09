@@ -1,0 +1,14 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting,HttpTestingController } from '@angular/common/http/testing';
+import { describe,it,expect,beforeEach,afterEach } from 'vitest';
+import { CategoryService } from './category.service';
+import { API } from './api';
+describe('CategoryService',()=>{let service:CategoryService;let http:HttpTestingController;const url=API+'/categories';const input={name:'Books',description:'',isActive:true};const result={...input,id:1};beforeEach(()=>{TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting()]});service=TestBed.inject(CategoryService);http=TestBed.inject(HttpTestingController);});afterEach(()=>http.verify());
+it('lists',()=>{service.all().subscribe(x=>expect(x[0].id).toBe(1));const r=http.expectOne(url);expect(r.request.method).toBe('GET');r.flush([result]);});
+it('gets by ID',()=>{service.get(1).subscribe(x=>expect(x.id).toBe(1));http.expectOne(url+'/1').flush(result);});
+it('creates',()=>{service.create(input).subscribe(x=>expect(x.name).toBe(input.name));const r=http.expectOne(url);expect(r.request.method).toBe('POST');expect(r.request.body).toEqual(input);r.flush(result);});
+it('updates',()=>{service.update(1,input).subscribe();const r=http.expectOne(url+'/1');expect(r.request.method).toBe('PUT');expect(r.request.body).toEqual(input);r.flush(result);});
+it('deletes',()=>{service.remove(1).subscribe();const r=http.expectOne(url+'/1');expect(r.request.method).toBe('DELETE');r.flush(null,{status:204,statusText:'No Content'});});
+it('handles invalid request',()=>{service.create(input).subscribe({error:e=>expect(e.status).toBe(400)});http.expectOne(url).flush({},{status:400,statusText:'Bad Request'});});
+});

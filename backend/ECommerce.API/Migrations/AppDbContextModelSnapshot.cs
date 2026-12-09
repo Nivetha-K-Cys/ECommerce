@@ -26,14 +26,26 @@ namespace ECommerce.API.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("CategoryId");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CategoryName");
 
                     b.HasKey("Id");
 
@@ -46,11 +58,15 @@ namespace ECommerce.API.Migrations
                         new
                         {
                             Id = 1,
+                            Description = "",
+                            IsActive = true,
                             Name = "Electronics"
                         },
                         new
                         {
                             Id = 2,
+                            Description = "",
+                            IsActive = true,
                             Name = "Books"
                         });
                 });
@@ -144,17 +160,29 @@ namespace ECommerce.API.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("ProductId");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("ProductName");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
@@ -179,6 +207,8 @@ namespace ECommerce.API.Migrations
                         {
                             Id = 1,
                             CategoryId = 1,
+                            Description = "Wireless accessory",
+                            IsActive = true,
                             Name = "Wireless Mouse",
                             Price = 699m,
                             Stock = 20
@@ -187,6 +217,8 @@ namespace ECommerce.API.Migrations
                         {
                             Id = 2,
                             CategoryId = 2,
+                            Description = "Study notebook",
+                            IsActive = true,
                             Name = "Notebook",
                             Price = 149m,
                             Stock = 50
@@ -195,6 +227,8 @@ namespace ECommerce.API.Migrations
                         {
                             Id = 3,
                             CategoryId = 1,
+                            Description = "Desktop keyboard",
+                            IsActive = true,
                             Name = "Keyboard",
                             Price = 1299m,
                             Stock = 15

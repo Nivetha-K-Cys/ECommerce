@@ -10,7 +10,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     protected override void OnModelCreating(ModelBuilder b)
     {
-        b.Entity<Category>().Property(x => x.Name).HasMaxLength(100).IsRequired();
+        b.Entity<Category>().Property(x => x.Id).HasColumnName("CategoryId");
+        b.Entity<Category>().Property(x => x.Name).HasColumnName("CategoryName").HasMaxLength(100).IsRequired();
+        b.Entity<Category>().Property(x => x.Description).HasMaxLength(500).IsRequired();
+        b.Entity<Category>().Property(x => x.IsActive).HasDefaultValue(true);
+        b.Entity<Product>().Property(x => x.Id).HasColumnName("ProductId");
+        b.Entity<Product>().Property(x => x.Name).HasColumnName("ProductName");
+        b.Entity<Product>().Property(x => x.Description).HasMaxLength(500).IsRequired();
+        b.Entity<Product>().Property(x => x.IsActive).HasDefaultValue(true);
         b.Entity<Category>().HasIndex(x => x.Name).IsUnique();
         b.Entity<Product>().Property(x => x.Name).HasMaxLength(150).IsRequired();
         b.Entity<Product>().Property(x => x.Price).HasPrecision(18, 2);
@@ -27,6 +34,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<OrderItem>().Property(x => x.UnitPrice).HasPrecision(18, 2);
         b.Entity<OrderItem>().ToTable(t => { t.HasCheckConstraint("CK_OrderItems_Quantity", "[Quantity] > 0"); t.HasCheckConstraint("CK_OrderItems_UnitPrice", "[UnitPrice] >= 0"); });
         b.Entity<Category>().HasData(new Category { Id = 1, Name = "Electronics" }, new Category { Id = 2, Name = "Books" });
-        b.Entity<Product>().HasData(new { Id = 1, Name = "Wireless Mouse", Price = 699m, Stock = 20, CategoryId = 1 }, new { Id = 2, Name = "Notebook", Price = 149m, Stock = 50, CategoryId = 2 }, new { Id = 3, Name = "Keyboard", Price = 1299m, Stock = 15, CategoryId = 1 });
+        b.Entity<Product>().HasData(new { Id = 1, Name = "Wireless Mouse", Price = 699m, Stock = 20, CategoryId = 1, Description = "Wireless accessory", IsActive = true }, new { Id = 2, Name = "Notebook", Price = 149m, Stock = 50, CategoryId = 2, Description = "Study notebook", IsActive = true }, new { Id = 3, Name = "Keyboard", Price = 1299m, Stock = 15, CategoryId = 1, Description = "Desktop keyboard", IsActive = true });
     }
 }
