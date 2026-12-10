@@ -1,8 +1,10 @@
-param([string]$BaseUrl='http://localhost:5050/api')
+param([string]$BaseUrl='http://localhost:5050/api',[string]$AdminToken)
+if (!$AdminToken) { throw 'Pass -AdminToken from an Admin login. Or run scripts/test-auth.ps1.' }
+$headers=@{Authorization="Bearer $AdminToken"}
 $ErrorActionPreference='Stop'
 function Request($Method,$Path,$Body=$null) {
- if ($null -eq $Body) { Invoke-RestMethod -Method $Method -Uri "$BaseUrl/$Path" }
- else { Invoke-RestMethod -Method $Method -Uri "$BaseUrl/$Path" -ContentType 'application/json' -Body ($Body | ConvertTo-Json) }
+ if ($null -eq $Body) { Invoke-RestMethod -Headers $headers -Method $Method -Uri "$BaseUrl/$Path" }
+ else { Invoke-RestMethod -Headers $headers -Method $Method -Uri "$BaseUrl/$Path" -ContentType 'application/json' -Body ($Body | ConvertTo-Json) }
 }
 function ExpectStatus($Expected,$Method,$Path,$Body=$null) {
  try { Request $Method $Path $Body | Out-Null } catch {

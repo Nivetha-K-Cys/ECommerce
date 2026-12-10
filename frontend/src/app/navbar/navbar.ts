@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-@Component({selector:'app-navbar', standalone:true, imports:[RouterLink,RouterLinkActive], template:`<nav><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Home</a><a routerLink="/admin/categories" routerLinkActive="active">Categories</a><a routerLink="/admin/products" routerLinkActive="active">Manage Products</a><a routerLink="/about" routerLinkActive="active">About</a></nav>`})
-export class Navbar {}
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
+@Component({selector:'app-navbar',standalone:true,imports:[RouterLink,RouterLinkActive],template:`<nav><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Home</a>@if(auth.user()?.role==='Admin'){<a routerLink="/admin">Admin Portal</a><a routerLink="/admin/categories" routerLinkActive="active">Categories</a><a routerLink="/admin/products" routerLinkActive="active">Manage Products</a>}@if(auth.user()?.role==='Customer'){<a routerLink="/customer">Customer Portal</a>}<a routerLink="/about" routerLinkActive="active">About</a>@if(auth.user()){<button type="button" (click)="logout()">Logout</button>}@else{<a routerLink="/login">Login</a><a routerLink="/register">Register</a>}</nav>`})
+export class Navbar {auth=inject(AuthService);private router=inject(Router);logout(){this.auth.logout();void this.router.navigateByUrl('/login');}}

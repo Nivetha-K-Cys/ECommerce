@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ECommerce.API.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Customer> Customers => Set<Customer>();
@@ -10,6 +11,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<AppUser>(u => {
+            u.ToTable("Users", t => t.HasCheckConstraint("CK_Users_Role", "[Role] IN ('Admin','Customer')"));
+            u.HasKey(x => x.UserId);
+            u.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            u.Property(x => x.Email).HasMaxLength(254).IsRequired();
+            u.HasIndex(x => x.Email).IsUnique();
+            u.Property(x => x.PasswordHash).HasMaxLength(512).IsRequired();
+            u.Property(x => x.Role).HasMaxLength(20).IsRequired();
+            u.Property(x => x.IsActive).HasDefaultValue(true);
+        });
         b.Entity<Category>().Property(x => x.Id).HasColumnName("CategoryId");
         b.Entity<Category>().Property(x => x.Name).HasColumnName("CategoryName").HasMaxLength(100).IsRequired();
         b.Entity<Category>().Property(x => x.Description).HasMaxLength(500).IsRequired();

@@ -309,3 +309,41 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210133048_Day3Auth'
+)
+BEGIN
+    CREATE TABLE [Users] (
+        [UserId] int NOT NULL IDENTITY,
+        [Name] nvarchar(150) NOT NULL,
+        [Email] nvarchar(254) NOT NULL,
+        [PasswordHash] nvarchar(512) NOT NULL,
+        [Role] nvarchar(20) NOT NULL,
+        [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+        CONSTRAINT [PK_Users] PRIMARY KEY ([UserId]),
+        CONSTRAINT [CK_Users_Role] CHECK ([Role] IN ('Admin','Customer'))
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210133048_Day3Auth'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Users_Email] ON [Users] ([Email]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210133048_Day3Auth'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261210133048_Day3Auth', N'10.0.0');
+END;
+
+COMMIT;
+GO
+
