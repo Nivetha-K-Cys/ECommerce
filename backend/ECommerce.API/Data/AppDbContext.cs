@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ECommerce.API.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<AppUser> Users => Set<AppUser>();
@@ -52,9 +53,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<Customer>().Property(x => x.Name).HasMaxLength(150).IsRequired();
         b.Entity<Customer>().Property(x => x.Email).HasMaxLength(254).IsRequired();
         b.Entity<Customer>().HasIndex(x => x.Email).IsUnique();
+        b.Entity<Order>(o=>{
+            o.Property(x=>x.Id).HasColumnName("OrderId");
+            o.Property(x=>x.OrderedAt).HasColumnName("OrderDate");
+            o.Property(x=>x.TotalAmount).HasPrecision(18,2);
+            o.Property(x=>x.OrderStatus).HasMaxLength(20).HasDefaultValue("Legacy");
+            o.Property(x=>x.DeliveryAddress).HasMaxLength(500).HasDefaultValue("");
+            o.HasOne<AppUser>().WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Restrict);
+            o.ToTable(t=>{t.HasCheckConstraint("CK_Orders_Total","[TotalAmount] >= 0");t.HasCheckConstraint("CK_Orders_Status","[OrderStatus] IN ('Legacy','Placed','Shipped','Delivered','Cancelled')");});
+        });
+        b.Entity<OrderItem>().Property(x=>x.Id).HasColumnName("OrderItemId");
+        b.Entity<Payment>(p=>{
+            p.HasKey(x=>x.PaymentId);p.HasIndex(x=>x.OrderId).IsUnique();
+            p.Property(x=>x.Amount).HasPrecision(18,2);p.Property(x=>x.PaymentMethod).HasMaxLength(30);p.Property(x=>x.PaymentStatus).HasMaxLength(20);
+            p.HasOne<Order>().WithOne(x=>x.Payment).HasForeignKey<Payment>(x=>x.OrderId).OnDelete(DeleteBehavior.Cascade);
+            p.ToTable(t=>{t.HasCheckConstraint("CK_Payments_Amount","[Amount] >= 0");t.HasCheckConstraint("CK_Payments_Status","[PaymentStatus] IN ('Paid','Refunded')");t.HasCheckConstraint("CK_Payments_Method","[PaymentMethod] IN ('DemoCard','DemoUPI','DemoCash')");});
+        });
         b.Entity<Order>().HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<Order>().Property(x => x.OrderedAt).HasDefaultValueSql("SYSUTCDATETIME()");
-        b.Entity<OrderItem>().HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<OrderItem>().HasOne(x => x.Order).WithMany(x=>x.Items).HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<OrderItem>().HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<OrderItem>().HasIndex(x => new { x.OrderId, x.ProductId }).IsUnique();
         b.Entity<OrderItem>().Property(x => x.UnitPrice).HasPrecision(18, 2);

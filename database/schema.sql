@@ -446,3 +446,131 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    EXEC sp_rename N'[Orders].[OrderedAt]', N'OrderDate', 'COLUMN';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    EXEC sp_rename N'[Orders].[Id]', N'OrderId', 'COLUMN';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    EXEC sp_rename N'[OrderItems].[Id]', N'OrderItemId', 'COLUMN';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    ALTER TABLE [Orders] ADD [DeliveryAddress] nvarchar(500) NOT NULL DEFAULT N'';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    ALTER TABLE [Orders] ADD [OrderStatus] nvarchar(20) NOT NULL DEFAULT N'Legacy';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    ALTER TABLE [Orders] ADD [TotalAmount] decimal(18,2) NOT NULL DEFAULT 0.0;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    ALTER TABLE [Orders] ADD [UserId] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    CREATE TABLE [Payments] (
+        [PaymentId] int NOT NULL IDENTITY,
+        [OrderId] int NOT NULL,
+        [PaymentMethod] nvarchar(30) NOT NULL,
+        [Amount] decimal(18,2) NOT NULL,
+        [PaymentStatus] nvarchar(20) NOT NULL,
+        CONSTRAINT [PK_Payments] PRIMARY KEY ([PaymentId]),
+        CONSTRAINT [CK_Payments_Amount] CHECK ([Amount] >= 0),
+        CONSTRAINT [CK_Payments_Method] CHECK ([PaymentMethod] IN ('DemoCard','DemoUPI','DemoCash')),
+        CONSTRAINT [CK_Payments_Status] CHECK ([PaymentStatus] IN ('Paid','Refunded')),
+        CONSTRAINT [FK_Payments_Orders_OrderId] FOREIGN KEY ([OrderId]) REFERENCES [Orders] ([OrderId]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    CREATE INDEX [IX_Orders_UserId] ON [Orders] ([UserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [Orders] ADD CONSTRAINT [CK_Orders_Status] CHECK ([OrderStatus] IN (''Legacy'',''Placed'',''Shipped'',''Delivered'',''Cancelled''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [Orders] ADD CONSTRAINT [CK_Orders_Total] CHECK ([TotalAmount] >= 0)');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Payments_OrderId] ON [Payments] ([OrderId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    ALTER TABLE [Orders] ADD CONSTRAINT [FK_Orders_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [Users] ([UserId]) ON DELETE NO ACTION;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210154656_Day5Orders'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261210154656_Day5Orders', N'10.0.0');
+END;
+
+COMMIT;
+GO
+
