@@ -1,0 +1,9 @@
+# Day 4 - Product catalogue and shopping cart
+Same ECommerceDB and repository. `Carts.UserId` unique; `CartItems(CartId,ProductId)` unique; positive quantity check. Users -> Carts -> CartItems -> Products. Product deletion is restricted if referenced by a cart (existing service returns 409 on FK conflict). Existing Day 3 role rules remain.
+- SQL: `database/day4-cart-queries.sql` and generated `Day4Cart` migration.
+- API: `GET /api/products/search?keyword=book&categoryId=2&minPrice=0&maxPrice=500&sort=priceAsc&page=1&pageSize=6` (public). Existing `/api/products` contract remains unchanged.
+- Customer only: `GET /api/cart`, `POST /api/cart/items` `{productId,quantity}`, `PUT /api/cart/items/{productId}` `{quantity}`, `DELETE /api/cart/items/{productId}`. User identity is taken from validated JWT, never a request user ID.
+- Duplicate additions merge; live price and quantity determine subtotal/total. Stock is checked on add/update; cart does not reserve stock. Checkout and orders are outside Day 4 scope. The cart marks stale/unavailable items.
+- Angular home now uses server-side search and product details. Customer shopping cart is under `/customer/cart`. Shared count is derived from cart API, not demo clicks. UI uses async pipe, RxJS subjects and operators. Admin catalogue stays unchanged.
+- Backend tests: Day4CatalogTests.cs and Day4CartTests.cs. Frontend tests: home, cart.service, shopping-cart, rxjs. Run `scripts/test-cart.ps1` after starting API to validate real database and authorization. Smoke script creates disposable product/category and two test customers (accounts retained; cart items cleaned up).
+- Contains filters and indexes; substring search with LOWER/Contains may scan rather than seek; indexes support price/category/order queries. Production load/concurrency benchmarking not performed.

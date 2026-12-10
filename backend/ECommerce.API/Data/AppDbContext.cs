@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 namespace ECommerce.API.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public DbSet<Cart> Carts => Set<Cart>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
@@ -11,6 +13,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<Cart>(c=>{
+            c.HasKey(x=>x.CartId); c.HasIndex(x=>x.UserId).IsUnique();
+            c.HasOne<AppUser>().WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Cascade);
+            c.HasMany(x=>x.Items).WithOne().HasForeignKey(x=>x.CartId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<CartItem>(i=>{
+            i.HasKey(x=>x.CartItemId); i.HasIndex(x=>new{x.CartId,x.ProductId}).IsUnique();
+            i.HasOne(x=>x.Product).WithMany().HasForeignKey(x=>x.ProductId).OnDelete(DeleteBehavior.Restrict);
+            i.ToTable(t=>t.HasCheckConstraint("CK_CartItems_Quantity","[Quantity] > 0"));
+        });
+        b.Entity<Product>().HasIndex(x=>x.Name);
+        b.Entity<Product>().HasIndex(x=>x.Price);
+        b.Entity<Product>().HasIndex(x=>new{x.CategoryId,x.Price});
         b.Entity<AppUser>(u => {
             u.ToTable("Users", t => t.HasCheckConstraint("CK_Users_Role", "[Role] IN ('Admin','Customer')"));
             u.HasKey(x => x.UserId);

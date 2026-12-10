@@ -22,6 +22,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
  }};
 });
 builder.Services.AddAuthorization();
+builder.Services.AddScoped<ICatalogRepository,CatalogRepository>();
+builder.Services.AddScoped<CatalogSearchService>();
+builder.Services.AddScoped<ICartRepository,CartRepository>();
+builder.Services.AddScoped<CartService>();
 builder.Services.AddControllers(o=>o.Filters.Add<ECommerce.API.Filters.CatalogExceptionFilter>());
 builder.Services.AddScoped<ECommerce.API.Repositories.ICategoryRepository,ECommerce.API.Repositories.CategoryRepository>();
 builder.Services.AddScoped<ICategoryService,CategoryService>();

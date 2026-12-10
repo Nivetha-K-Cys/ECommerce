@@ -1,14 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component,inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { Header } from './header/header';
 import { Navbar } from './navbar/navbar';
-@Component({selector:'app-root', standalone:true, imports:[RouterOutlet,Header,Navbar], template:`<app-header [title]="title" [count]="cartCount()"/><app-navbar/><main><router-outlet (activate)="onActivate($event)"/></main><footer>ECommerce • Day 1 foundation</footer>`})
-export class App {
-  title = 'ECommerce'; cartCount = signal(0);
-  onActivate(component: unknown) {
-    if (component && typeof component === 'object' && 'added' in component) {
-      const home = component as { added: { subscribe: (fn: () => void) => unknown } };
-      home.added.subscribe(() => this.cartCount.update(n => n + 1));
-    }
-  }
-}
+import { CartService } from './shop/cart.service';
+@Component({selector:'app-root',standalone:true,imports:[RouterOutlet,Header,Navbar,AsyncPipe],template:`<app-header [title]="title" [count]="(count$|async)??0"/><app-navbar/><main><router-outlet/></main><footer>ECommerce • Product catalogue &amp; shopping cart</footer>`})
+export class App {title='ECommerce';count$=inject(CartService).count$;}

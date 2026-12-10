@@ -1,0 +1,3 @@
+import { describe,it,expect } from 'vitest';
+import { BehaviorSubject,Subject,combineLatest,filter,map,switchMap,mergeMap,of } from 'rxjs';
+describe('RxJS shared state and operators',()=>{it('combines current filters and reacts only to allowed events',()=>{const query=new BehaviorSubject('book'),event=new Subject<number>(),out:string[]=[];const sub=combineLatest([query,event.pipe(filter(n=>n>0))]).pipe(switchMap(([q,n])=>of(q).pipe(map(v=>v+n))),mergeMap(v=>of(v))).subscribe(v=>out.push(v));event.next(0);event.next(2);query.next('mouse');expect(out).toEqual(['book2','mouse2']);sub.unsubscribe();});});

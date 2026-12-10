@@ -347,3 +347,102 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210143322_Day4Cart'
+)
+BEGIN
+    DROP INDEX [IX_Products_CategoryId] ON [Products];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210143322_Day4Cart'
+)
+BEGIN
+    CREATE TABLE [Carts] (
+        [CartId] int NOT NULL IDENTITY,
+        [UserId] int NOT NULL,
+        CONSTRAINT [PK_Carts] PRIMARY KEY ([CartId]),
+        CONSTRAINT [FK_Carts_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [Users] ([UserId]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210143322_Day4Cart'
+)
+BEGIN
+    CREATE TABLE [CartItems] (
+        [CartItemId] int NOT NULL IDENTITY,
+        [CartId] int NOT NULL,
+        [ProductId] int NOT NULL,
+        [Quantity] int NOT NULL,
+        CONSTRAINT [PK_CartItems] PRIMARY KEY ([CartItemId]),
+        CONSTRAINT [CK_CartItems_Quantity] CHECK ([Quantity] > 0),
+        CONSTRAINT [FK_CartItems_Carts_CartId] FOREIGN KEY ([CartId]) REFERENCES [Carts] ([CartId]) ON DELETE CASCADE,
+        CONSTRAINT [FK_CartItems_Products_ProductId] FOREIGN KEY ([ProductId]) REFERENCES [Products] ([ProductId]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210143322_Day4Cart'
+)
+BEGIN
+    CREATE INDEX [IX_Products_CategoryId_Price] ON [Products] ([CategoryId], [Price]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210143322_Day4Cart'
+)
+BEGIN
+    CREATE INDEX [IX_Products_Price] ON [Products] ([Price]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210143322_Day4Cart'
+)
+BEGIN
+    CREATE INDEX [IX_Products_ProductName] ON [Products] ([ProductName]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210143322_Day4Cart'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_CartItems_CartId_ProductId] ON [CartItems] ([CartId], [ProductId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210143322_Day4Cart'
+)
+BEGIN
+    CREATE INDEX [IX_CartItems_ProductId] ON [CartItems] ([ProductId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210143322_Day4Cart'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Carts_UserId] ON [Carts] ([UserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261210143322_Day4Cart'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261210143322_Day4Cart', N'10.0.0');
+END;
+
+COMMIT;
+GO
+
