@@ -574,3 +574,67 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211152231_Day6Inventory'
+)
+BEGIN
+    CREATE TABLE [Inventory] (
+        [InventoryId] int NOT NULL IDENTITY,
+        [ProductId] int NOT NULL,
+        [AvailableStock] int NOT NULL,
+        [ReorderLevel] int NOT NULL DEFAULT 5,
+        [LastUpdated] datetime2 NOT NULL DEFAULT (SYSUTCDATETIME()),
+        CONSTRAINT [PK_Inventory] PRIMARY KEY ([InventoryId]),
+        CONSTRAINT [CK_Inventory_Reorder] CHECK ([ReorderLevel] >= 0),
+        CONSTRAINT [CK_Inventory_Stock] CHECK ([AvailableStock] >= 0),
+        CONSTRAINT [FK_Inventory_Products_ProductId] FOREIGN KEY ([ProductId]) REFERENCES [Products] ([ProductId]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211152231_Day6Inventory'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Inventory_ProductId] ON [Inventory] ([ProductId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211152231_Day6Inventory'
+)
+BEGIN
+    INSERT INTO [dbo].[Inventory] ([ProductId],[AvailableStock],[ReorderLevel],[LastUpdated]) SELECT [ProductId],[Stock],5,SYSUTCDATETIME() FROM [dbo].[Products];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211152231_Day6Inventory'
+)
+BEGIN
+    EXEC(N'CREATE TRIGGER [dbo].[TR_Products_InventorySync] ON [dbo].[Products] AFTER INSERT, UPDATE AS
+    BEGIN
+     SET NOCOUNT ON;
+     UPDATE inv SET AvailableStock=i.Stock,LastUpdated=SYSUTCDATETIME()
+     FROM dbo.Inventory inv JOIN inserted i ON i.ProductId=inv.ProductId
+     WHERE inv.AvailableStock<>i.Stock;
+     INSERT INTO dbo.Inventory(ProductId,AvailableStock,ReorderLevel,LastUpdated)
+     SELECT i.ProductId,i.Stock,5,SYSUTCDATETIME() FROM inserted i
+     WHERE NOT EXISTS (SELECT 1 FROM dbo.Inventory inv WHERE inv.ProductId=i.ProductId);
+    END');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261211152231_Day6Inventory'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261211152231_Day6Inventory', N'10.0.0');
+END;
+
+COMMIT;
+GO
+

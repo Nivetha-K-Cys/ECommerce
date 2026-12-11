@@ -190,6 +190,43 @@ namespace ECommerce.API.Migrations
                     b.ToTable("Customers");
                 });
 
+            modelBuilder.Entity("ECommerce.API.Models.Inventory", b =>
+                {
+                    b.Property<int>("InventoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InventoryId"));
+
+                    b.Property<int>("AvailableStock")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastUpdated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReorderLevel")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(5);
+
+                    b.HasKey("InventoryId");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique();
+
+                    b.ToTable("Inventory", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Inventory_Reorder", "[ReorderLevel] >= 0");
+
+                            t.HasCheckConstraint("CK_Inventory_Stock", "[AvailableStock] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("ECommerce.API.Models.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -365,10 +402,14 @@ namespace ECommerce.API.Migrations
 
                     b.ToTable("Products", t =>
                         {
+                            t.HasTrigger("TR_Products_InventorySync");
+
                             t.HasCheckConstraint("CK_Products_Price", "[Price] >= 0");
 
                             t.HasCheckConstraint("CK_Products_Stock", "[Stock] >= 0");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
 
                     b.HasData(
                         new
@@ -424,6 +465,17 @@ namespace ECommerce.API.Migrations
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("ECommerce.API.Models.Inventory", b =>
+                {
+                    b.HasOne("ECommerce.API.Models.Product", "Product")
+                        .WithOne()
+                        .HasForeignKey("ECommerce.API.Models.Inventory", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Product");

@@ -12,6 +12,8 @@ export const routes:Routes=[
  {path:'admin',canActivate:[authGuard,roleGuard('Admin')],canActivateChild:[roleGuard('Admin')],children:[
  {path:'',loadComponent:()=>import('./auth/portal').then(m=>m.Portal)},
 {path:'orders',loadComponent:()=>import('./orders/admin-orders').then(m=>m.AdminOrders)},
+{path:'dashboard',loadComponent:()=>import('./admin/dashboard').then(m=>m.Dashboard)},
+{path:'inventory',loadComponent:()=>import('./admin/inventory').then(m=>m.InventoryPage)},
 {path:'categories',loadComponent:()=>import('./catalog/categories/category-management').then(m=>m.CategoryManagement)},
 {path:'categories/add',loadComponent:()=>import('./catalog/categories/add-category').then(m=>m.AddCategory)},
 {path:'categories/:id/edit',loadComponent:()=>import('./catalog/categories/edit-category').then(m=>m.EditCategory)},

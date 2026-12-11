@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ECommerce.API.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public DbSet<Inventory> Inventory => Set<Inventory>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
@@ -14,6 +15,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<Product>().ToTable(t=>t.HasTrigger("TR_Products_InventorySync"));
+        b.Entity<Inventory>(i=>{
+            i.ToTable("Inventory",t=>{t.HasCheckConstraint("CK_Inventory_Stock","[AvailableStock] >= 0");t.HasCheckConstraint("CK_Inventory_Reorder","[ReorderLevel] >= 0");});
+            i.HasKey(x=>x.InventoryId);i.HasIndex(x=>x.ProductId).IsUnique();
+            i.HasOne(x=>x.Product).WithOne().HasForeignKey<Inventory>(x=>x.ProductId).OnDelete(DeleteBehavior.Cascade);
+            i.Property(x=>x.ReorderLevel).HasDefaultValue(5);
+            i.Property(x=>x.LastUpdated).HasDefaultValueSql("SYSUTCDATETIME()");
+        });
         b.Entity<Cart>(c=>{
             c.HasKey(x=>x.CartId); c.HasIndex(x=>x.UserId).IsUnique();
             c.HasOne<AppUser>().WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Cascade);
