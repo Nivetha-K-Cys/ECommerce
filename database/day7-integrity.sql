@@ -1,0 +1,14 @@
+SET NOCOUNT ON;
+SELECT t.name AS TableName, i.name AS IndexName, i.is_unique, i.is_disabled, i.type_desc FROM sys.indexes i JOIN sys.tables t ON t.object_id=i.object_id WHERE i.index_id>0 ORDER BY t.name,i.name;
+SELECT OBJECT_NAME(parent_object_id) AS TableName,name,is_disabled,is_not_trusted FROM sys.foreign_keys ORDER BY TableName,name;
+SELECT OBJECT_NAME(parent_object_id) AS TableName,name,is_disabled,is_not_trusted FROM sys.check_constraints ORDER BY TableName,name;
+SELECT name,is_disabled FROM sys.triggers WHERE name='TR_Products_InventorySync';
+SELECT p.ProductId,p.ProductName,p.Stock,i.AvailableStock FROM dbo.Products p LEFT JOIN dbo.Inventory i ON i.ProductId=p.ProductId WHERE i.InventoryId IS NULL OR p.Stock<>i.AvailableStock;
+SELECT o.OrderId,o.TotalAmount,SUM(CONVERT(decimal(28,2),oi.Quantity*oi.UnitPrice)) AS ItemTotal FROM dbo.Orders o LEFT JOIN dbo.OrderItems oi ON oi.OrderId=o.OrderId WHERE o.UserId IS NOT NULL AND o.OrderStatus<>'Legacy' GROUP BY o.OrderId,o.TotalAmount HAVING o.TotalAmount<>COALESCE(SUM(CONVERT(decimal(28,2),oi.Quantity*oi.UnitPrice)),0) OR COUNT(oi.OrderItemId)=0;
+SELECT p.OrderId,p.Amount,p.PaymentStatus,o.TotalAmount,o.OrderStatus FROM dbo.Payments p JOIN dbo.Orders o ON o.OrderId=p.OrderId WHERE p.Amount<>o.TotalAmount OR (o.OrderStatus='Cancelled' AND p.PaymentStatus<>'Refunded') OR (o.OrderStatus<>'Cancelled' AND p.PaymentStatus<>'Paid');
+IF EXISTS(SELECT 1 FROM sys.foreign_keys WHERE is_disabled=1 OR is_not_trusted=1) OR EXISTS(SELECT 1 FROM sys.check_constraints WHERE is_disabled=1 OR is_not_trusted=1) THROW 51000,'Disabled or untrusted constraints found.',1;
+IF NOT EXISTS(SELECT 1 FROM sys.triggers WHERE name='TR_Products_InventorySync' AND is_disabled=0) THROW 51000,'Inventory trigger missing or disabled.',1;
+IF EXISTS(SELECT 1 FROM dbo.Products p LEFT JOIN dbo.Inventory i ON i.ProductId=p.ProductId WHERE i.InventoryId IS NULL OR p.Stock<>i.AvailableStock) THROW 51000,'Inventory mismatch.',1;
+IF EXISTS(SELECT 1 FROM dbo.Orders o LEFT JOIN dbo.OrderItems oi ON oi.OrderId=o.OrderId WHERE o.UserId IS NOT NULL AND o.OrderStatus<>'Legacy' GROUP BY o.OrderId,o.TotalAmount HAVING o.TotalAmount<>COALESCE(SUM(CONVERT(decimal(28,2),oi.Quantity*oi.UnitPrice)),0) OR COUNT(oi.OrderItemId)=0) THROW 51000,'Order total mismatch.',1;
+IF EXISTS(SELECT 1 FROM dbo.Orders o LEFT JOIN dbo.Payments p ON p.OrderId=o.OrderId WHERE o.UserId IS NOT NULL AND o.OrderStatus<>'Legacy' AND (p.PaymentId IS NULL OR p.Amount<>o.TotalAmount OR (o.OrderStatus='Cancelled' AND p.PaymentStatus<>'Refunded') OR (o.OrderStatus<>'Cancelled' AND p.PaymentStatus<>'Paid'))) THROW 51000,'Payment mismatch.',1;
+SELECT 'PASS: constraint, inventory, order and payment consistency checks' AS Result;

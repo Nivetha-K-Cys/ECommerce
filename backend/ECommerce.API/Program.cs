@@ -7,12 +7,12 @@ using ECommerce.API.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args.Where(a=>a!="--seed-day3").ToArray());
-var jwt = new JwtTokenService(builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Configure Jwt:Key using user-secrets."));
-builder.Services.AddSingleton(jwt);
+builder.Services.AddSingleton(sp => new JwtTokenService(sp.GetRequiredService<IConfiguration>()["Jwt:Key"] ?? throw new InvalidOperationException("Configure Jwt:Key using user-secrets.")));
 builder.Services.AddScoped<IUserRepository,UserRepository>();
 builder.Services.AddScoped<IPasswordHasher<AppUser>,PasswordHasher<AppUser>>();
 builder.Services.AddScoped<AuthService>();
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o=>{
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme).Configure<JwtTokenService>((o,jwt)=>{
  o.MapInboundClaims=false; o.TokenValidationParameters=jwt.Validation();
  o.Events=new JwtBearerEvents { OnTokenValidated=async ctx=> {
   var repo=ctx.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
@@ -31,7 +31,9 @@ builder.Services.AddScoped<IInventoryRepository,InventoryRepository>();
 builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<IDashboardRepository,DashboardRepository>();
 builder.Services.AddScoped<DashboardService>();
-builder.Services.AddControllers(o=>o.Filters.Add<ECommerce.API.Filters.CatalogExceptionFilter>());
+builder.Services.AddProblemDetails(o=>o.CustomizeProblemDetails=ctx=>ctx.ProblemDetails.Extensions["traceId"]=ctx.HttpContext.TraceIdentifier);
+builder.Services.AddExceptionHandler<ECommerce.API.Filters.GlobalExceptionHandler>();
+builder.Services.AddControllers();
 builder.Services.AddScoped<ECommerce.API.Repositories.ICategoryRepository,ECommerce.API.Repositories.CategoryRepository>();
 builder.Services.AddScoped<ICategoryService,CategoryService>();
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(
@@ -45,8 +47,13 @@ if(args.Contains("--seed-day3")) {
  if(!app.Environment.IsDevelopment()) throw new InvalidOperationException("Development seed only.");
  await DevUserSeeder.Run(app.Services); return;
 }
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseMiddleware<ECommerce.API.Filters.RequestLoggingMiddleware>();
 app.UseCors("Angular");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+public partial class Program { }
